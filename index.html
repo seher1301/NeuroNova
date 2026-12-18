@@ -1856,5 +1856,105 @@ document.querySelectorAll('.reveal').forEach(el=>obs.observe(el));
   }catch(e){}
 })();
 </script>
+<script>
+/* ── SURPRISE ME BUTTON ── */
+(function(){
+  try{
+    var searchBox=document.getElementById("facts-search");
+    if(!searchBox||typeof facts==="undefined"){return;}
+    var anchor=searchBox.parentNode;
+    var NL=String.fromCharCode(10);
+
+    var st=document.createElement("style");
+    st.textContent=".nn-sp{margin-bottom:1.2rem}.nn-sp-btn{background:#F5C842;color:#2D1B69;font-family:'DM Sans',sans-serif;font-weight:700;font-size:.88rem;border:none;border-radius:100px;padding:.65rem 1.4rem;cursor:pointer;transition:all .2s}.nn-sp-btn:hover{background:#d4a91a;transform:translateY(-1px)}.nn-sp-card{margin-top:.9rem;background:var(--card);border:1.5px solid #0ABFBC;border-radius:14px;padding:1.2rem 1.4rem;animation:fadeUp .3s ease}.nn-sp-date{font-size:.7rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#089896;margin-bottom:.4rem}.nn-sp-text{font-size:.98rem;color:var(--text);line-height:1.7}.nn-sp-actions{display:flex;gap:.5rem;margin-top:.9rem;flex-wrap:wrap}.nn-sp-small{background:rgba(10,191,188,.1);color:#089896;border:1px solid rgba(10,191,188,.3);border-radius:100px;font-family:'DM Sans',sans-serif;font-size:.75rem;font-weight:600;padding:.3rem .85rem;cursor:pointer;transition:all .2s}.nn-sp-small:hover{background:#0ABFBC;color:#2D1B69}";
+    document.head.appendChild(st);
+
+    var wrap=document.createElement("div");
+    wrap.className="nn-sp";
+    var btn=document.createElement("button");
+    btn.type="button";
+    btn.className="nn-sp-btn";
+    btn.textContent="🎲 Surprise me with a fact";
+    var out=document.createElement("div");
+    wrap.appendChild(btn);
+    wrap.appendChild(out);
+    anchor.parentNode.insertBefore(wrap,anchor);
+
+    function fallbackCopy(txt,done){
+      var ta=document.createElement("textarea");
+      ta.value=txt;
+      ta.style.position="fixed";
+      ta.style.opacity="0";
+      document.body.appendChild(ta);
+      ta.select();
+      try{document.execCommand("copy");done();}catch(e){}
+      document.body.removeChild(ta);
+    }
+    function copyText(txt,done){
+      if(navigator.clipboard&&navigator.clipboard.writeText){
+        navigator.clipboard.writeText(txt).then(done,function(){fallbackCopy(txt,done);});
+      }else{
+        fallbackCopy(txt,done);
+      }
+    }
+
+    var last=-1;
+    function show(){
+      if(!facts.length){return;}
+      var i=0;
+      if(facts.length>1){
+        do{i=Math.floor(Math.random()*facts.length);}while(i===last);
+      }
+      last=i;
+      var f=facts[i];
+      out.textContent="";
+
+      var card=document.createElement("div");
+      card.className="nn-sp-card";
+      var d=document.createElement("div");
+      d.className="nn-sp-date";
+      d.textContent=f.date+(f.y?" "+f.y:"");
+      var t=document.createElement("div");
+      t.className="nn-sp-text";
+      t.textContent=f.text;
+
+      var row=document.createElement("div");
+      row.className="nn-sp-actions";
+      var again=document.createElement("button");
+      again.type="button";
+      again.className="nn-sp-small";
+      again.textContent="Another one 🎲";
+      again.onclick=show;
+      var share=document.createElement("button");
+      share.type="button";
+      share.className="nn-sp-small";
+      share.textContent="Share this fact";
+      share.onclick=function(){
+        var msg="🧠 NeuroNova Brain Fact — "+f.date+":"+NL+NL+f.text+NL+NL+"www.neuronova.science";
+        function done(){
+          share.textContent="Copied! ✓";
+          setTimeout(function(){share.textContent="Share this fact";},2000);
+        }
+        if(navigator.share){
+          navigator.share({title:"NeuroNova Brain Fact",text:msg}).catch(function(err){
+            if(err&&err.name==="AbortError"){return;}
+            copyText(msg,done);
+          });
+        }else{
+          copyText(msg,done);
+        }
+      };
+      row.appendChild(again);
+      row.appendChild(share);
+
+      card.appendChild(d);
+      card.appendChild(t);
+      card.appendChild(row);
+      out.appendChild(card);
+    }
+    btn.onclick=show;
+  }catch(e){}
+})();
+</script>
 </body>
 </html>
